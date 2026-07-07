@@ -1,0 +1,199 @@
+@import "tailwindcss";
+
+/* Enable class-based dark mode: .dark on <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Semantic color tokens. Actual values live on :root / .dark as runtime CSS
+ * variables so the whole site re-themes instantly. `@theme inline` exposes
+ * them to Tailwind so utilities like bg-bg / text-ink / text-accent are
+ * generated and stay theme-aware.
+ */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-section-alt: var(--section-alt);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-jetbrains-mono);
+  --font-display: var(--font-bricolage);
+
+  --radius-card: 1.25rem;
+}
+
+/* Light theme (warm sand + teal) */
+:root {
+  --bg: #D6D1C8;
+  --surface: #FFFFFF;
+  --surface-2: #E2DDD5;
+  --section-alt: #E4DFD7;
+  --ink: #181512;
+  --muted: #52504A;      /* AA on sand */
+  --faint: #98928A;
+  --border: #BCB6AC;
+  --accent: #0E8C80;     /* teal — fills, dots, underlines */
+  --accent-text: #0A6259;/* deeper teal — accent TEXT on light (AA) */
+  --accent-soft: #D0E9E5;/* tinted chip background */
+  --on-accent: #FFFFFF;  /* text on accent buttons */
+  --success: #2E7D32;
+  --warning: #B26A00;
+
+  /* Strong elevation — white cards need to float clearly over sand bg */
+  --shadow-1: 0 2px 8px rgba(22, 18, 12, 0.14), 0 20px 56px -10px rgba(22, 18, 12, 0.24);
+  --shadow-2: 0 4px 18px rgba(22, 18, 12, 0.16), 0 36px 80px -12px rgba(14, 140, 128, 0.38);
+}
+
+/* Dark theme (ink + brighter teal) */
+.dark {
+  --bg: #131312;
+  --surface: #1D1C1A;
+  --surface-2: #26241F;
+  --section-alt: #1A1917;
+  --ink: #F3EFE7;
+  --muted: #A8A399;      /* AA on dark */
+  --faint: #6C665C;
+  --border: #302D28;
+  --accent: #2DD4BF;     /* teal-400 — pops on dark */
+  --accent-text: #5EEAD4;/* teal-300 — accent text on dark (AA) */
+  --accent-soft: #123531;/* tinted chip background */
+  --on-accent: #06110F;  /* text on bright teal buttons */
+  --success: #4CAF50;
+  --warning: #E0A106;
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+  --shadow-2: 0 2px 8px rgba(0, 0, 0, 0.5), 0 22px 48px -16px rgba(45, 212, 191, 0.22);
+}
+
+* { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden; /* on html, not body — keeps viewport as scroll container so anchors work */
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+::selection { background: var(--accent); color: var(--on-accent); }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Display font helper */
+.font-display {
+  font-family: var(--font-bricolage), var(--font-geist-sans), sans-serif;
+  font-feature-settings: "ss01";
+}
+
+/* ---- Elevation-consistent card system ---- */
+.card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-1);
+}
+.card-hover {
+  transition:
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.4s ease;
+}
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-2);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+}
+
+/* Marquee */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-inner {
+  animation: marquee 26s linear infinite;
+  will-change: transform;
+}
+.marquee-inner:hover { animation-play-state: paused; }
+[dir="rtl"] .marquee-inner { animation-name: marquee-rtl; }
+@keyframes marquee-rtl {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+
+/* Entrance (hero) */
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-in {
+  animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.delay-1 { animation-delay: 0.08s; opacity: 0; }
+.delay-2 { animation-delay: 0.18s; opacity: 0; }
+.delay-3 { animation-delay: 0.28s; opacity: 0; }
+.delay-4 { animation-delay: 0.40s; opacity: 0; }
+.delay-5 { animation-delay: 0.52s; opacity: 0; }
+
+/* Scroll-triggered reveal (used by <Reveal/>) */
+.reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+.reveal-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Scroll-to-top button */
+.to-top {
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.25s ease;
+}
+
+/* Grain texture overlay */
+.grain::after {
+  content: '';
+  position: fixed;
+  inset: -200%;
+  width: 400%;
+  height: 400%;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.022;
+  pointer-events: none;
+  z-index: 9999;
+}
+.dark .grain::after { opacity: 0.045; }
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-inner { animation: none; }
+  .animate-in { animation: none; opacity: 1; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .card-hover:hover { transform: none; }
+  html { scroll-behavior: auto; }
+}
