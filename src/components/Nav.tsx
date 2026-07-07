@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useI18n } from "@/i18n/LanguageProvider";
 import { LOCALES, type Locale } from "@/i18n/dictionary";
 import ThemeToggle from "./ThemeToggle";
@@ -25,6 +25,7 @@ export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string>("");
+  const navRef = useRef<HTMLElement>(null);
 
   const links = [
     { label: t.nav.services, id: "services" },
@@ -40,6 +41,18 @@ export default function Nav() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // Close mobile menu on outside click
+  useEffect(() => {
+    if (!open) return;
+    const handler = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [open]);
 
   useEffect(() => {
     const els = SECTION_IDS.map((id) => document.getElementById(id)).filter(
@@ -67,6 +80,7 @@ export default function Nav() {
 
   return (
     <header
+      ref={navRef}
       className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ${
         scrolled ? "bg-bg/85 backdrop-blur-md border-b border-border" : ""
       }`}
